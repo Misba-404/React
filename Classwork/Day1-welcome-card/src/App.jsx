@@ -35,7 +35,7 @@ function App() {
               style={{ width: '300px' }}
             />
             {/* external Image */}
-            <img
+            <img  
               src={externalImage}
               alt="React Logo"
               className="img-fluid rounded"
