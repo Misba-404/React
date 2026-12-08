@@ -1,12 +1,14 @@
-import './App.css'
+import { Outlet } from "react-router-dom";
+import Navbar from "./components/Navbar";
+import "./App.css";
 
 function App() {
-
   return (
-    <>
-    <h2 className='display'>This is App.js in the port </h2>  
-    </>
-  )
+    <div className="container mt-4">
+      <Navbar />
+      <Outlet />
+    </div>
+  );
 }
 
-export default App
+export default App;

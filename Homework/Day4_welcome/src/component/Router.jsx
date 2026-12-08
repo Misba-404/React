@@ -11,7 +11,6 @@ const router = createBrowserRouter([
   { path: "register", element: <Register /> },
   { path: "aboutus", element: <Aboutus /> },
   { path: "dashboard", element: <Dashboard /> },
-  
 ]);
 
 export default router;
