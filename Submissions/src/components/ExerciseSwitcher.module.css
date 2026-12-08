@@ -1,0 +1,61 @@
+.navbar {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 9999;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+}
+
+.navbar button,
+.navbar a {
+  display: block;
+  background: #18181b;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.menu,
+.submenu {
+  position: absolute;
+  background: #18181b;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 4px;
+  min-width: 130px;
+  box-shadow: 0 4px 15px #0003;
+}
+
+.menu {
+  right: 0;
+  top: 100%;
+}
+
+.folder {
+  position: relative;
+}
+
+.folder button {
+  width: 100%;
+}
+
+.submenu {
+  right: 100%;
+  top: 0;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.navbar button:hover,
+.navbar a:hover,
+.navbar .active {
+  background: #3f3f46;
+  color: white;
+}

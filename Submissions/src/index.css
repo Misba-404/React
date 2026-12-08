@@ -1,0 +1,29 @@
+body {
+  margin: 0;
+}
+
+.project-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: #18181b;
+}
+
+.project-switcher select,
+.project-switcher button {
+  padding: 5px 10px;
+  font-size: 13px;
+  background: #27272a;
+  color: white;
+  border: 1px solid #52525b;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.project-switcher {
+  position: fixed;
+  top: 8px;
+  right: 8px;
+  z-index: 9999;
+  border-radius: 6px;
+}
