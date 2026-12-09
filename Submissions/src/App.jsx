@@ -1,5 +1,6 @@
 import ExerciseSwitcher from "./components/ExerciseSwitcher";
 import { projects } from "./components/Project";
+import "./App.css"
 
 function App() {
   return (
