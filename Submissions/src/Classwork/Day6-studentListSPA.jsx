@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 function Student() {
   const [items, setItems] = useState([]);
@@ -63,7 +63,7 @@ function Student() {
     }
 
     const duplicate = items.filter(
-      (item) => item.roll !== editingRoll && item.roll === editedRoll.trim()
+      (item) => item.roll !== editingRoll && item.roll === editedRoll.trim(),
     );
 
     if (duplicate.length > 0) {
@@ -94,7 +94,7 @@ function Student() {
 
   // Search
   const filteredItems = items.filter((item) =>
-    item.name.toLowerCase().includes(searchTerm.toLowerCase())
+    item.name.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
@@ -133,7 +133,8 @@ function Student() {
         onChange={(e) => setSearchTerm(e.target.value)}
       />
 
-      <br /><br />
+      <br />
+      <br />
 
       <table className="table table-bordered table-dark">
         <thead>
@@ -157,7 +158,9 @@ function Student() {
                     value={editedName}
                     onChange={(e) => setEditedName(e.target.value)}
                   />
-                ) : item.name}
+                ) : (
+                  item.name
+                )}
               </td>
 
               <td>
@@ -166,7 +169,9 @@ function Student() {
                     value={editedRoll}
                     onChange={(e) => setEditedRoll(e.target.value)}
                   />
-                ) : item.roll}
+                ) : (
+                  item.roll
+                )}
               </td>
 
               <td>
@@ -175,7 +180,9 @@ function Student() {
                     value={editedClass}
                     onChange={(e) => setEditedClass(e.target.value)}
                   />
-                ) : item.class}
+                ) : (
+                  item.class
+                )}
               </td>
 
               <td>
@@ -185,17 +192,26 @@ function Student() {
                       Save
                     </button>
 
-                    <button className="btn btn-secondary" onClick={handleCancel}>
+                    <button
+                      className="btn btn-secondary"
+                      onClick={handleCancel}
+                    >
                       Cancel
                     </button>
                   </>
                 ) : (
                   <>
-                    <button className="btn btn-primary" onClick={() => handleEdit(item)}>
+                    <button
+                      className="btn btn-primary"
+                      onClick={() => handleEdit(item)}
+                    >
                       Edit
                     </button>
 
-                    <button className="btn btn-danger" onClick={() => handleDelete(item.roll)}>
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => handleDelete(item.roll)}
+                    >
                       Delete
                     </button>
                   </>
