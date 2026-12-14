@@ -1,3 +1,4 @@
+
 function About() {
   function showEnthusiasm() {
     const headingColor = "lightblue";
@@ -7,7 +8,6 @@ function About() {
 
     document.getElementById("heading").style.backgroundColor = headingColor;
   }
-
   return (
     <div className="card p-4 mb-4">
       <h1 id="heading">This is the About Page</h1>

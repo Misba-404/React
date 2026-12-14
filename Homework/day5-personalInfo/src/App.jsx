@@ -7,6 +7,7 @@ function App() {
     <div className="container mt-4">
       <Navbar />
       <Outlet />
+      <h1>SAMPLE </h1>
     </div>
   );
 }
