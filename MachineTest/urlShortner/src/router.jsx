@@ -1,11 +1,9 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import App from "./App";
-
 import Register from "./pages/Register";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
-import EditUrl from "./pages/EditUrl";
 import RedirectUrl from "./pages/RedirectUrl";
 
 const router = createBrowserRouter([
@@ -27,10 +25,6 @@ const router = createBrowserRouter([
       {
         path: "/dashboard",
         element: <Dashboard />,
-      },
-      {
-        path: "/edit/:id",
-        element: <EditUrl />,
       },
     ],
   },

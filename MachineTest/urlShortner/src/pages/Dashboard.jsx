@@ -1,15 +1,11 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import ReactPaginateModule from "react-paginate";
-
-const ReactPaginate = ReactPaginateModule.default || ReactPaginateModule;
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
-
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 import {
@@ -34,74 +30,97 @@ import {
 } from "@/components/ui/alert-dialog";
 
 import generateId from "@/utils/generateId";
-
 import { getList, saveList, getUser, isValidUrl } from "@/utils/storage";
+
+const ReactPaginate =
+  ReactPaginateModule.default || ReactPaginateModule;
 
 function Dashboard() {
   const [urls, setUrls] = useState(() => getList("urls"));
-
   const [title, setTitle] = useState("");
   const [originalUrl, setOriginalUrl] = useState("");
+  const [editingId, setEditingId] = useState(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
 
-  const navigate = useNavigate();
   const loggedInUser = getUser();
 
-  // Get only the logged-in user's URLs
+  const myUrls = (urls || []).filter(
+    (url) => url.userId === loggedInUser
+  );
 
-  const myUrls = (urls || []).filter((url) => url.userId === loggedInUser);
+  // Clear form
 
-  // Add new URL
+  function resetForm() {
+    setTitle("");
+    setOriginalUrl("");
+    setEditingId(null);
+  }
+
+  // Select URL for editing
+
+  function handleEditItem(url) {
+    setEditingId(url.id);
+    setTitle(url.title);
+    setOriginalUrl(url.originalUrl);
+  }
+
+  // Add or update URL
 
   function handleSubmit(event) {
     event.preventDefault();
 
-    if (!title.trim() || !originalUrl.trim()) {
-      toast.error("All fields are required");
+    if (!title.trim() || !isValidUrl(originalUrl.trim())) {
+      toast.error("Enter a title and valid URL");
       return;
     }
 
-    if (!isValidUrl(originalUrl.trim())) {
-      toast.error("Enter a valid external HTTP or HTTPS URL");
+    if (editingId === null && myUrls.length >= 5) {
+      toast.error("You can only add 5 URLs");
       return;
     }
 
     try {
-      const allUrls = getList("urls");
+      let updatedUrls;
 
-      if (allUrls === null) {
-        toast.error("Unable to read URLs");
-        return;
+      if (editingId !== null) {
+        updatedUrls = urls.map((url) => {
+          if (
+            url.id === editingId &&
+            url.userId === loggedInUser
+          ) {
+            return {
+              ...url,
+              title: title.trim(),
+              originalUrl: originalUrl.trim(),
+            };
+          }
+
+          return url;
+        });
+      } else {
+        const newUrl = {
+          id: generateId(urls),
+          userId: loggedInUser,
+          title: title.trim(),
+          originalUrl: originalUrl.trim(),
+          addedTime: new Date().toISOString(),
+        };
+
+        updatedUrls = [...urls, newUrl];
       }
-
-      const userUrls = allUrls.filter((url) => url.userId === loggedInUser);
-
-      if (userUrls.length >= 5) {
-        toast.error("You can only add 5 URLs");
-        return;
-      }
-
-      const newUrl = {
-        id: generateId(allUrls),
-        userId: loggedInUser,
-        title: title.trim(),
-        originalUrl: originalUrl.trim(),
-        addedTime: new Date().toISOString(),
-      };
-
-      const updatedUrls = [...allUrls, newUrl];
 
       saveList("urls", updatedUrls);
       setUrls(updatedUrls);
 
-      setTitle("");
-      setOriginalUrl("");
-      setPage(0);
+      toast.success(
+        editingId ? "URL updated successfully" : "URL shortened successfully"
+      );
 
-      toast.success("URL shortened successfully");
+      resetForm();
+      setPage(0);
     } catch (error) {
-      toast.error(error.message || "Unable to add URL");
+      toast.error(error.message || "Unable to save URL");
     }
   }
 
@@ -109,20 +128,17 @@ function Dashboard() {
 
   function handleDelete(id) {
     try {
-      const allUrls = getList("urls");
-
-      if (allUrls === null) {
-        toast.error("Unable to read URLs");
-        return;
-      }
-
-      const updatedUrls = allUrls.filter(
-        (url) => !(url.id === id && url.userId === loggedInUser),
+      const updatedUrls = urls.filter(
+        (url) => !(url.id === id && url.userId === loggedInUser)
       );
 
       saveList("urls", updatedUrls);
       setUrls(updatedUrls);
       setPage(0);
+
+      if (editingId === id) {
+        resetForm();
+      }
 
       toast.success("URL deleted successfully");
     } catch {
@@ -133,10 +149,10 @@ function Dashboard() {
   // Copy short URL
 
   async function handleCopy(id) {
-    const shortUrl = `${window.location.origin}/${id}`;
-
     try {
-      await navigator.clipboard.writeText(shortUrl);
+      await navigator.clipboard.writeText(
+        `${window.location.origin}/${id}`
+      );
 
       toast.success("Copied to clipboard");
     } catch {
@@ -146,33 +162,36 @@ function Dashboard() {
 
   // Search
 
+  const query = search.trim().toLowerCase();
+
   const filteredUrls = myUrls.filter(
     (url) =>
-      url.title.toLowerCase().includes(search.toLowerCase()) ||
-      url.originalUrl.toLowerCase().includes(search.toLowerCase()) ||
-      `${window.location.origin}/${url.id}`
-        .toLowerCase()
-        .includes(search.toLowerCase()),
+      url.title.toLowerCase().includes(query) ||
+      url.originalUrl.toLowerCase().includes(query) ||
+      `${window.location.origin}/${url.id}`.toLowerCase().includes(query)
   );
 
   // Pagination
 
   const limit = 2;
-
   const totalPages = Math.ceil(filteredUrls.length / limit);
 
-  const displayedUrls = filteredUrls.slice(page * limit, (page + 1) * limit);
+  const displayedUrls = filteredUrls.slice(
+    page * limit,
+    (page + 1) * limit
+  );
 
   if (urls === null) {
     return (
       <p className="p-6 text-center text-destructive">
-        Unable to read saved URLs.
+        Unable to read saved URLs
       </p>
     );
   }
 
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
+
       <h1 className="text-3xl font-bold">My Links</h1>
 
       {/* URL Usage */}
@@ -191,18 +210,20 @@ function Dashboard() {
         </CardContent>
       </Card>
 
-      {/* Add URL Form */}
+      {/* Add and Edit Form */}
 
       <Card>
         <CardHeader>
-          <CardTitle>Create Short URL</CardTitle>
+          <CardTitle>
+            {editingId ? "Edit URL" : "Create Short URL"}
+          </CardTitle>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+
             <div className="space-y-2">
               <Label htmlFor="title">Title</Label>
-
               <Input
                 id="title"
                 placeholder="Enter title"
@@ -214,7 +235,6 @@ function Dashboard() {
 
             <div className="space-y-2">
               <Label htmlFor="originalUrl">Original URL</Label>
-
               <Input
                 id="originalUrl"
                 type="url"
@@ -225,7 +245,22 @@ function Dashboard() {
               />
             </div>
 
-            <Button type="submit">Shorten URL</Button>
+            <div className="flex gap-2">
+              <Button type="submit">
+                {editingId ? "Save Changes" : "Shorten URL"}
+              </Button>
+
+              {editingId && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={resetForm}
+                >
+                  Cancel
+                </Button>
+              )}
+            </div>
+
           </form>
         </CardContent>
       </Card>
@@ -269,6 +304,7 @@ function Dashboard() {
             </TableHeader>
 
             <TableBody>
+
               {displayedUrls.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={5} className="text-center">
@@ -279,10 +315,14 @@ function Dashboard() {
 
               {displayedUrls.map((url) => (
                 <TableRow key={url.id}>
+
                   <TableCell>{url.title}</TableCell>
 
                   <TableCell>
-                    <div className="max-w-48 truncate" title={url.originalUrl}>
+                    <div
+                      className="max-w-48 truncate"
+                      title={url.originalUrl}
+                    >
                       {url.originalUrl}
                     </div>
                   </TableCell>
@@ -304,6 +344,7 @@ function Dashboard() {
 
                   <TableCell>
                     <div className="flex gap-2">
+
                       <Button
                         size="sm"
                         variant="outline"
@@ -315,7 +356,7 @@ function Dashboard() {
                       <Button
                         size="sm"
                         variant="outline"
-                        onClick={() => navigate(`/edit/${url.id}`)}
+                        onClick={() => handleEditItem(url)}
                       >
                         Edit
                       </Button>
@@ -329,7 +370,9 @@ function Dashboard() {
 
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete URL?</AlertDialogTitle>
+                            <AlertDialogTitle>
+                              Delete URL?
+                            </AlertDialogTitle>
 
                             <AlertDialogDescription>
                               Are you sure you want to delete this URL?
@@ -337,7 +380,9 @@ function Dashboard() {
                           </AlertDialogHeader>
 
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>
+                              Cancel
+                            </AlertDialogCancel>
 
                             <AlertDialogAction
                               onClick={() => handleDelete(url.id)}
@@ -347,10 +392,13 @@ function Dashboard() {
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>
+
                     </div>
                   </TableCell>
+
                 </TableRow>
               ))}
+
             </TableBody>
           </Table>
         </CardContent>
@@ -373,6 +421,7 @@ function Dashboard() {
           disabledClassName="opacity-40 pointer-events-none"
         />
       )}
+
     </div>
   );
 }

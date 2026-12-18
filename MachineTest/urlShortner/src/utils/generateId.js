@@ -5,18 +5,16 @@ function generateId(urls) {
     throw new Error("Invalid counter");
   }
 
-  while (
-    urls.some((url) => url.id === counter.toString(36)) ||
-    counter.toString(36) === "login"
-  ) {
+  let id = counter.toString(36);
+
+  while (urls.some((url) => url.id === id) || id === "login") {
     counter++;
+    id = counter.toString(36);
   }
 
-  if (counter >= 36 ** 5) {
+  if (id.length > 5) {
     throw new Error("Maximum ID limit reached");
   }
-
-  const id = counter.toString(36);
 
   localStorage.setItem("counter", counter + 1);
 
